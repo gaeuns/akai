@@ -1251,6 +1251,10 @@ button.evidence-jump:hover {
   border-left: none;
 }
 
+.stat-footnote {
+  margin: 0;
+}
+
 .stat-card strong {
   font-size: 30px;
   font-weight: 700;
