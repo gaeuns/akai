@@ -91,9 +91,16 @@ export default function ClassificationForm({ document, onSaved }) {
         <button type="submit" disabled={saving}>
           {saving ? '저장 중...' : '분류·태그 저장'}
         </button>
-        {message && <span className="success">{message}</span>}
+        <span role="status">
+          {saving && <span className="visually-hidden">분류와 태그를 저장하는 중입니다.</span>}
+          {message && <span className="success">{message}</span>}
+        </span>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

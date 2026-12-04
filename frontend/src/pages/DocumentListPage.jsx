@@ -169,7 +169,10 @@ export default function DocumentListPage() {
       )}
 
       {documents.length > 0 && (
-        <table className={loading ? 'table loading' : 'table'} aria-busy={loading}>
+        <table
+          className={loading ? 'table document-table loading' : 'table document-table'}
+          aria-busy={loading}
+        >
           <thead>
             <tr>
               <th aria-label="비교 선택" />

@@ -27,8 +27,12 @@ export default function HistoryPage() {
   return (
     <section>
       <h1>질의 이력</h1>
-      {error && <p className="error">{error}</p>}
-      {loading && <p>불러오는 중...</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <div role="status">{loading && <p>불러오는 중...</p>}</div>
       {!loading && !error && history.length === 0 && (
         <p className="muted">
           아직 질문한 기록이 없습니다. <Link to="/qa">질문하기</Link>에서 질문해 보세요.

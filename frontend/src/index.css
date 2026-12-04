@@ -214,9 +214,11 @@ textarea:focus {
   border-color: var(--primary);
 }
 
-/* 체크박스·라디오는 테두리 색 변화가 없어 위 옅은 outline만으로는 포커스가 보이지 않는다 */
-input[type='checkbox']:focus-visible,
-input[type='radio']:focus-visible {
+/* 위 옅은 outline(1.16:1)만으로는 포커스가 잘 보이지 않는다.
+   키보드 포커스에는 진한 outline을 준다 (체크박스·라디오는 테두리 변화도 없다) */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -538,6 +540,11 @@ mark {
   font-size: 16px;
   font-weight: 600;
   color: var(--text);
+}
+
+/* 문서 목록: 띄어쓰기 없는 긴 제목(파일명 등)이 좁은 화면에서 표를 밀어내지 않게 한다 */
+.document-table td:nth-child(2) {
+  overflow-wrap: anywhere;
 }
 
 /* 제목·키워드 칸만 줄바꿈하고, 짧은 값 칸은 한 줄로 둔다 */
