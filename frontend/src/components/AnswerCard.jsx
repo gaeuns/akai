@@ -1,7 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import AiBadge from './AiBadge.jsx';
 import EvidenceCard from './EvidenceCard.jsx';
 import { formatDateTime } from '../utils/format.js';
+
+// 답변 아래 번호(①②③)를 누르면 같은 번호의 근거 카드로 옮겨 가 포커스를 준다
+function jumpToEvidence(cardId) {
+  const card = document.getElementById(cardId);
+  if (!card) {
+    return;
+  }
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+  card.focus({ preventScroll: true });
+}
 
 // 질문 하나의 답변과 근거. 질문하기(UC-07)와 질의 이력(UC-09)에서 함께 쓴다.
 // 왼쪽에 AI 답, 오른쪽에 근거 원문을 두고 같은 번호로 잇는다.
@@ -19,7 +31,7 @@ export default function AnswerCard({ answer, onOpenEvidence, compact = false }) 
       </div>
 
       {!answer.found ? (
-        <div className="answer-not-found" role="status">
+        <div className="answer-not-found">
           <strong>문서에서 찾을 수 없음</strong>
           <p>올라온 문서에서 이 질문의 근거를 찾지 못해 답하지 않았습니다.</p>
           <p className="muted small">
@@ -31,7 +43,7 @@ export default function AnswerCard({ answer, onOpenEvidence, compact = false }) 
         <div className="answer-layout">
           <section className="answer-body" aria-label="답변">
             <div className="answer-label">
-              {answer.aiGenerated && <span className="ai-badge">AI 생성 답변</span>}
+              {answer.aiGenerated && <AiBadge label="AI 생성 답변" />}
               {answer.evidences.length > 0 && (
                 <span className="muted small">근거 {answer.evidences.length}건에서만 만든 답</span>
               )}
@@ -52,9 +64,15 @@ export default function AnswerCard({ answer, onOpenEvidence, compact = false }) 
               <p className="evidence-refs">
                 근거
                 {answer.evidences.map((evidence, index) => (
-                  <span key={evidence.chunkId} className="evidence-number" aria-hidden="true">
+                  <button
+                    key={evidence.chunkId}
+                    type="button"
+                    className="evidence-number evidence-jump"
+                    aria-label={`근거 ${index + 1}번 원문으로 이동`}
+                    onClick={() => jumpToEvidence(`${evidenceId}-${index + 1}`)}
+                  >
                     {index + 1}
-                  </span>
+                  </button>
                 ))}
               </p>
             )}
@@ -72,11 +90,13 @@ export default function AnswerCard({ answer, onOpenEvidence, compact = false }) 
               {answer.evidences.map((evidence, index) => (
                 <EvidenceCard
                   key={evidence.chunkId}
+                  id={`${evidenceId}-${index + 1}`}
                   index={index + 1}
                   documentTitle={evidence.documentTitle}
                   pageNo={evidence.pageNo}
                   content={evidence.content}
                   question={answer.question}
+                  answer={answer.answer}
                   onOpen={() =>
                     onOpenEvidence({ ...evidence, index: index + 1, question: answer.question })
                   }
