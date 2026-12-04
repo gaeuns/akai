@@ -5,7 +5,7 @@ import TagChips from '../components/TagChips.jsx';
 import { fetchDocuments } from '../api/documents.js';
 import { fetchCategories } from '../api/tags.js';
 import { useAuth } from '../utils/auth.js';
-import { formatDateTime } from '../utils/format.js';
+import { formatDate } from '../utils/format.js';
 
 // UC-05 · F-04: 제목·키워드·태그 검색과 분류 필터. F-07: 문서를 2~5개 골라 비교 요약
 const MAX_COMPARE = 5;
@@ -76,6 +76,16 @@ export default function DocumentListPage() {
     .filter(Boolean)
     .join(', ');
 
+  // 화면 낭독기에 검색 결과 개수를 알린다 (오류는 role="alert"가 알린다)
+  let statusMessage = '';
+  if (loading) {
+    statusMessage = '문서를 불러오는 중입니다.';
+  } else if (!error) {
+    statusMessage = filtered
+      ? `${conditions} 검색 결과 ${documents.length}개`
+      : `문서 ${documents.length}개`;
+  }
+
   return (
     <section>
       <div className="page-head">
@@ -97,7 +107,11 @@ export default function DocumentListPage() {
             </option>
           ))}
         </select>
+        <label htmlFor="document-search" className="visually-hidden">
+          문서 검색
+        </label>
         <input
+          id="document-search"
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           placeholder="제목, 키워드 또는 태그로 검색"
@@ -105,9 +119,25 @@ export default function DocumentListPage() {
         <button type="submit">검색</button>
       </form>
 
-      {error && <p className="error">{error}</p>}
+      <p className="visually-hidden" role="status">
+        {statusMessage}
+      </p>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {loading && <p>불러오는 중...</p>}
-      {!loading && !error && documents.length === 0 && filtered && (
+      {!loading && !error && documents.length === 0 && filtered && searched.keyword && (
+        <div className="muted empty-result">
+          <p>{conditions} 검색 결과가 없습니다.</p>
+          <p>
+            문서 목록은 제목·키워드·태그에서만 찾습니다. 본문 내용은 질문하기에서 찾을 수 있습니다.
+          </p>
+        </div>
+      )}
+      {!loading && !error && documents.length === 0 && filtered && !searched.keyword && (
         <p className="muted">{conditions}에 맞는 문서가 없습니다. 다른 조건으로 찾아보세요.</p>
       )}
       {!loading && !error && documents.length === 0 && !filtered && (
@@ -139,7 +169,7 @@ export default function DocumentListPage() {
       )}
 
       {documents.length > 0 && (
-        <table className="table">
+        <table className={loading ? 'table loading' : 'table'} aria-busy={loading}>
           <thead>
             <tr>
               <th aria-label="비교 선택" />
@@ -181,7 +211,7 @@ export default function DocumentListPage() {
                   <TagChips tags={document.tags} onSelect={handleTagSelect} />
                 </td>
                 <td>{document.chunkCount}</td>
-                <td>{formatDateTime(document.createdAt)}</td>
+                <td>{formatDate(document.createdAt)}</td>
               </tr>
             ))}
           </tbody>
