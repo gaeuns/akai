@@ -715,6 +715,99 @@ button.tag-chip:hover {
   max-width: none;
 }
 
+/* 문서 상세: 요약과 키워드를 한 AI 패널로 묶는다 (배지 하나가 둘 다 덮는다) */
+.ai-summary {
+  margin-top: 28px;
+  padding: 20px 24px 22px;
+  background: var(--ai-soft);
+  border-radius: var(--radius);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.section-head .ai-badge,
+.section-head .edited-badge {
+  margin-left: 0;
+}
+
+.section-head .small-button {
+  margin-left: auto;
+}
+
+.ai-summary .summary-form {
+  margin-top: 12px;
+}
+
+.ai-summary-text {
+  max-width: 42em;
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.ai-summary-label {
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ai);
+}
+
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-summary .keyword-chip {
+  margin: 0;
+  padding: 3px 12px;
+  font-size: 14px;
+  background: var(--surface);
+  border-color: var(--ai-line);
+}
+
+.success-inline {
+  margin: 0;
+  font-size: 14px;
+  color: var(--success);
+}
+
+.success-inline:not(:empty) {
+  margin-top: 8px;
+}
+
+/* 문서 상세: 원문 조각은 접어 두고 필요할 때 연다 */
+.chunk-details > summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 44px;
+  padding: 10px 4px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.chunk-details > summary:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+.chunk-details .chunks {
+  margin-top: 8px;
+}
+
 .summary-form textarea {
   padding: 12px 14px;
   line-height: 1.7;
