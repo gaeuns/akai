@@ -1438,3 +1438,11 @@ button.evidence-jump:hover {
     animation: none !important;
   }
 }
+
+/* 검색 비교: 조각 아래 판정과 원문 보기 버튼 */
+.scored-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
