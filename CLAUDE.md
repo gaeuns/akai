@@ -44,18 +44,18 @@ backend/src/main/java/com/tadak/akai/
 ├── dto/          API 요청·응답 레코드 (DocumentListItem, DocumentDetail, ChunkView, LoginRequest, LoginResponse, QuestionRequest, AnswerView, EvidenceView, CategoryView, TagView, NameRequest, ClassificationRequest, ComparisonRequest, ComparisonView, SearchComparisonView, StatisticsView). 엔티티를 그대로 JSON으로 내보내지 않는다
 ├── service/      DocumentService, QaService, TagService(분류·태그 관리, 문서 분류), AuthService(계정 조회), ComparisonService(F-07 비교 요약), SearchComparisonService(F-10), StatisticsService(F-09)
 ├── pipeline/     DocumentPipeline, ChunkSplitter
-├── extractor/    TextExtractor, TextExtractorFactory, PdfTextExtractor, TxtTextExtractor
+├── extractor/    TextExtractor, TextExtractorFactory, PdfTextExtractor, TxtTextExtractor, PageText
 ├── search/       SearchStrategy, KeywordSearchStrategy, EmbeddingSearchStrategy(F-06, 실패 시 키워드 검색), HybridSearchStrategy(키워드로 못 찾으면 임베딩), ScoredChunk(F-10 점수)
-├── ai/           SummaryGenerator, AnswerGenerator, EmbeddingGenerator, ComparisonGenerator, OpenAiAdapter, AiServiceException(AI 무응답 → 503)
-├── domain/       User, Member, Admin, Document, Chunk, Summary, Category, Tag, Question, Answer
+├── ai/           SummaryGenerator, AnswerGenerator, EmbeddingGenerator, ComparisonGenerator, ComparisonSource, OpenAiAdapter, AiServiceException(AI 무응답 → 503)
+├── domain/       User, Member, Admin, Document, Chunk, Summary, Category, Tag, Question, Answer, FileType, DocumentStatus
 ├── repository/   DocumentRepository, ChunkRepository, QuestionRepository, UserRepository, TagRepository, CategoryRepository
 └── config/       SecurityConfig(URL별 권한), LoginUser(세션의 로그인 사용자), InitialAccountLoader(빈 DB에 샘플 계정), AppConfig(app.search.strategy로 검색 방식 선택)
 
 frontend/src/
 ├── pages/        LoginPage, DocumentListPage, DocumentDetailPage, ComparePage, QaPage, HistoryPage, UploadPage, TagManagePage, SearchComparePage, DashboardPage
-├── components/   공통 컴포넌트(상단 메뉴, 답변 카드, 근거 카드, 근거 원문 팝업, 근거 하이라이트(F-11), AI 생성 배지, AuthProvider, 태그 칩, 분류·태그 지정 폼)
+├── components/   공통 컴포넌트(왼쪽 메뉴, 답변 카드, 근거 카드, 근거 원문 팝업, 근거 하이라이트(F-11), AI 생성 배지, AuthProvider, 태그 칩, 분류·태그 지정 폼)
 ├── api/          서버 API 호출 함수
-└── utils/        공통 함수(날짜 형식, useAuth 등)
+└── utils/        공통 함수(날짜 형식, useAuth, 근거 하이라이트 등)
 ```
 
 - 상위 패키지는 extractor·search·ai의 **인터페이스**에만 의존한다. 구현 클래스를 직접 `new` 하지 않고 생성자 주입을 쓴다.
@@ -66,7 +66,7 @@ frontend/src/
 | --- | --- | --- |
 | Factory Method | `TextExtractorFactory`가 파일 형식별 `TextExtractor`(`PdfTextExtractor`, `TxtTextExtractor`)를 만든다. 지원하지 않는 형식은 거부한다 | 지원 파일 형식이 추가된다 |
 | Strategy | `QaService`는 `SearchStrategy`만 안다. `KeywordSearchStrategy`, `EmbeddingSearchStrategy`(F-06), `HybridSearchStrategy`(키워드로 못 찾으면 더 높은 기준의 임베딩)를 `app.search.strategy` 설정으로 교체. 기본값은 hybrid | 검색 방식이 키워드에서 임베딩으로 바뀐다 |
-| Adapter | `OpenAiAdapter`가 OpenAI API를 `SummaryGenerator`·`AnswerGenerator`로, `PdfTextExtractor`가 PDFBox를 `TextExtractor`로 감싼다 | 외부 라이브러리·AI 제공자가 바뀔 수 있다 |
+| Adapter | `OpenAiAdapter`가 OpenAI API를 `SummaryGenerator`·`AnswerGenerator`·`EmbeddingGenerator`·`ComparisonGenerator`로, `PdfTextExtractor`가 PDFBox를 `TextExtractor`로 감싼다 | 외부 라이브러리·AI 제공자가 바뀔 수 있다 |
 
 ## SOLID 규칙
 
@@ -88,14 +88,14 @@ H2 파일 모드, Spring Data JPA. 테이블은 시스템 설계서 ERD를 따�
 
 ## 화면
 
-로그인, 문서 목록·검색(홈), 문서 상세(요약·키워드), 질문하기, 근거 원문 보기(팝업), 질의 이력, [관리자] 문서 업로드, [관리자] 분류·태그 관리. 관리자 화면은 숨기되 권한 검사는 서버에서 한다.
+로그인, 문서 목록·검색(홈), 문서 상세(요약·키워드), 문서 비교(F-07), 질문하기, 근거 원문 보기(팝업), 질의 이력, [관리자] 문서 업로드(분류 필수·태그 선택), [관리자] 분류·태그 관리, [관리자] 검색 비교(F-10), [관리자] 품질 지표(F-09). 메뉴는 왼쪽에 두고, 관리자 화면은 숨기되 권한 검사는 서버에서 한다.
 
 ## AI 기능 규칙 (반드시 지킬 것)
 
 1. **답변은 검색된 조각만 근거로 생성한다.** 프롬프트에 검색된 조각 외의 내용을 넣지 않는다.
 2. **관련 조각이 없으면 AI를 호출하지 않고** 고정 문구 `문서에서 찾을 수 없음`을 반환한다.
 3. 모든 답변에 근거(문서명·페이지·원문)를 함께 반환·표시한다.
-4. AI가 만든 요약·키워드·답변에는 화면에 **"AI 생성"** 표시를 붙인다.
+4. AI가 만든 요약·키워드·답변·비교 요약에는 화면에 **"AI 생성"** 표시를 붙인다.
 5. 검색, 텍스트 추출, 조각 분할, 권한 검사는 AI가 아닌 코드가 수행한다.
 6. AI 서비스가 응답하지 않으면 오류 안내를 표시하고 재시도를 제안한다.
 
