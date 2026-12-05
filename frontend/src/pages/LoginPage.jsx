@@ -71,7 +71,7 @@ export default function LoginPage() {
           </p>
         )}
         <p className="muted small">
-          계정은 기관에서 발급합니다. 계정이 없으면 관리자에게 문의하세요.
+          계정은 기관에서 발급합니다. 계정이 없으면 소속 기관의 담당 부서에 문의하세요.
         </p>
       </div>
     </section>
