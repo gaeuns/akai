@@ -20,6 +20,7 @@
   --ai-line: #d9d6ec;
   --source-soft: #faf4e4;
   --brass: #b08a2e;
+  --brass-strong: #8a6a1e;
   --brass-text: #6f5514;
   --brass-line: #e2cf9a;
   --mark: #f0dfa8;
@@ -805,8 +806,24 @@ button.tag-chip:hover {
   font-size: 13px;
   font-weight: 700;
   color: #ffffff;
-  background: var(--brass);
+  background: var(--brass-strong);
   border-radius: 50%;
+}
+
+/* 답변 아래 근거 번호: 누르면 같은 번호의 근거 카드로 간다 */
+button.evidence-jump {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  font-size: 13px;
+  background: var(--brass-strong);
+  border: none;
+  border-radius: 50%;
+}
+
+button.evidence-jump:hover {
+  background: var(--brass-text);
 }
 
 .answer-not-found {
@@ -815,8 +832,13 @@ button.tag-chip:hover {
   gap: 6px;
   max-width: 720px;
   padding: 20px 24px;
-  border: 1px dashed var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
+}
+
+.answer-not-found a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .answer-not-found strong {
@@ -872,6 +894,13 @@ button.tag-chip:hover {
 .evidence-card:hover {
   background: var(--surface);
   border-color: var(--brass);
+}
+
+/* 근거 번호로 옮겨 왔을 때 어느 카드인지 보이게 한다 (마우스로 눌러도 표시) */
+.evidence-card:focus {
+  border-color: var(--brass-strong);
+  outline: 2px solid var(--brass-strong);
+  outline-offset: 2px;
 }
 
 .evidence-title {

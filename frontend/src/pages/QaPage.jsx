@@ -30,6 +30,8 @@ export default function QaPage() {
     try {
       setResult(await askQuestion(text));
     } catch (e) {
+      // 실패한 질문 아래에 이전 질문의 답이 남지 않게 한다
+      setResult(null);
       setError(e.message);
       setFailedQuestion(text);
     } finally {
@@ -41,6 +43,25 @@ export default function QaPage() {
     event.preventDefault();
     submit(question.trim());
   };
+
+  // 다시 입력하기 시작하면 지난 오류 안내는 지운다
+  const handleChange = (event) => {
+    setQuestion(event.target.value);
+    if (error) {
+      setError('');
+      setFailedQuestion('');
+    }
+  };
+
+  // 화면 낭독기에 진행 상태와 결과를 알린다 (오류는 role="alert"가 알린다)
+  let statusMessage = '';
+  if (asking) {
+    statusMessage = '답변을 찾는 중입니다.';
+  } else if (result) {
+    statusMessage = result.found
+      ? `답변을 찾았습니다. 근거 ${result.evidences.length}건.`
+      : '문서에서 찾을 수 없음.';
+  }
 
   return (
     <section>
@@ -56,7 +77,7 @@ export default function QaPage() {
         <textarea
           id="question"
           value={question}
-          onChange={(event) => setQuestion(event.target.value)}
+          onChange={handleChange}
           placeholder="예: 휴학은 최대 몇 학기까지 가능한가요?"
           rows={2}
         />
@@ -70,8 +91,12 @@ export default function QaPage() {
         </div>
       </form>
 
+      <p className="visually-hidden" aria-live="polite">
+        {statusMessage}
+      </p>
+
       {error && (
-        <div className="error">
+        <div className="error" role="alert">
           {error}
           {failedQuestion && (
             <button

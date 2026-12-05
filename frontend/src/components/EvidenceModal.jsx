@@ -25,6 +25,10 @@ export default function EvidenceModal({ evidence, onClose }) {
     };
   }, []);
 
+  // 질문이 이미 문장부호로 끝나면 마침표를 덧붙이지 않는다 ("가능한가요?." 방지)
+  const question = evidence.question?.trim();
+  const questionEnd = question && /[.?!]$/.test(question) ? '' : '.';
+
   const handleCancel = (event) => {
     event.preventDefault();
     onClose();
@@ -59,8 +63,11 @@ export default function EvidenceModal({ evidence, onClose }) {
             닫기
           </button>
         </div>
-        {evidence.question && (
-          <p className="muted small">질문: {evidence.question}. 밑줄은 질문과 겹치는 말입니다.</p>
+        {question && (
+          <p className="muted small">
+            질문: {question}
+            {questionEnd} 밑줄은 질문과 겹치는 말입니다.
+          </p>
         )}
         <p className="chunk-content">
           <Highlighted text={evidence.content} terms={extractTerms(evidence.question)} />
