@@ -169,7 +169,15 @@ export default function UploadPage() {
           {uploading ? '처리 중... (추출·분할·요약)' : '업로드'}
         </button>
       </form>
-      {error && <p className="error">{error}</p>}
+      {/* 처리는 최대 30초 걸리므로 버튼 글자 외에도 화면 낭독기에 진행을 알린다 */}
+      <p className="visually-hidden" role="status">
+        {uploading ? '문서를 처리하는 중입니다. 추출, 분할, 요약 순서로 진행됩니다.' : ''}
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

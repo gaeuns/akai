@@ -31,11 +31,24 @@ export default function DashboardPage() {
     load();
   }, [load]);
 
+  // 브라우저 탭·방문 기록에서 화면을 구분할 수 있게 한다
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = '품질 지표 · AKAI';
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
   if (loading && !stats) {
     return <p>불러오는 중...</p>;
   }
   if (error) {
-    return <p className="error">{error}</p>;
+    return (
+      <p className="error" role="alert">
+        {error}
+      </p>
+    );
   }
 
   const maxUsage = Math.max(1, ...stats.topDocuments.map((doc) => doc.evidenceCount));
@@ -57,9 +70,9 @@ export default function DashboardPage() {
         <StatCard label="문서" value={stats.documentCount} />
         <StatCard label="질문" value={stats.questionCount} />
         <StatCard
-          label="찾을 수 없음 응답"
+          label="찾을 수 없음 응답 비율"
           value={formatPercent(stats.notFoundRate)}
-          note={`${stats.notFoundCount}건 · 근거가 없으면 AI를 부르지 않음`}
+          note={`전체 질문 중 · ${stats.notFoundCount}건 · 근거 조각이 없거나 근거로 답할 수 없으면 답을 만들지 않음`}
         />
         <StatCard
           label="평균 응답 시간"
@@ -73,9 +86,10 @@ export default function DashboardPage() {
         <StatCard
           label="5초 이내 응답"
           value={formatPercent(stats.within5sRate)}
-          note="NF-02 성능 목표"
+          note="목표: 5초 이내"
         />
       </div>
+      <p className="muted small stat-footnote">AI 무응답으로 실패한 질문은 집계되지 않습니다.</p>
 
       <h2>근거로 많이 쓰인 문서</h2>
       {stats.topDocuments.length === 0 ? (
@@ -94,8 +108,10 @@ export default function DashboardPage() {
         </ul>
       )}
 
-      <h2>최근 문서에서 답을 찾지 못한 질문</h2>
-      <p className="muted small">자주 나오는 질문이면 관련 문서를 올리면 됩니다.</p>
+      <h2>답하지 않은 최근 질문</h2>
+      <p className="muted small">
+        범위 밖 질문은 정상 거절입니다. 범위 안 질문이 반복되면 문서 추가·검색 개선을 검토하세요.
+      </p>
       {stats.recentNotFound.length === 0 ? (
         <p className="muted">없습니다.</p>
       ) : (

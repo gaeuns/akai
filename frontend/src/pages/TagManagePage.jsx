@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import {
   createCategory,
   createTag,
@@ -43,6 +43,8 @@ export default function TagManagePage() {
 }
 
 function NameListEditor({ kind, deleteNotice, fetchAll, create, rename, remove }) {
+  // 분류·태그 두 패널이 같은 컴포넌트라 입력 id가 겹치지 않게 한다
+  const inputId = useId();
   const [items, setItems] = useState([]);
   const [newName, setNewName] = useState('');
   const [editingId, setEditingId] = useState(null);
@@ -118,7 +120,11 @@ function NameListEditor({ kind, deleteNotice, fetchAll, create, rename, remove }
         {kind} ({items.length})
       </h2>
       <form className="search" onSubmit={handleCreate}>
+        <label htmlFor={inputId} className="visually-hidden">
+          새 {kind} 이름
+        </label>
         <input
+          id={inputId}
           value={newName}
           onChange={(event) => setNewName(event.target.value)}
           placeholder={`새 ${kind} 이름 (50자 이하)`}
@@ -128,7 +134,11 @@ function NameListEditor({ kind, deleteNotice, fetchAll, create, rename, remove }
           추가
         </button>
       </form>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {items.length === 0 ? (
         <p className="muted">등록된 {kind}가 없습니다.</p>
       ) : (

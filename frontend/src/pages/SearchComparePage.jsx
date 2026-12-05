@@ -49,7 +49,11 @@ export default function SearchComparePage() {
       </p>
 
       <form className="search" onSubmit={handleSubmit}>
+        <label htmlFor="search-compare-question" className="visually-hidden">
+          비교할 질문
+        </label>
         <input
+          id="search-compare-question"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="비교할 질문"
@@ -72,7 +76,14 @@ export default function SearchComparePage() {
         ))}
       </p>
 
-      {error && <p className="error">{error}</p>}
+      <p className="visually-hidden" role="status">
+        {loading ? '두 검색 방식으로 찾는 중입니다.' : ''}
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
 
       {result && (
         <div className="strategy-grid">
@@ -107,7 +118,11 @@ function StrategyColumn({ title, result }) {
           )}
         </p>
       )}
-      {result.error && <p className="error">{result.error}</p>}
+      {result.error && (
+        <p className="error" role="alert">
+          {result.error}
+        </p>
+      )}
       {!result.error && result.results.length === 0 && (
         <p className="answer-not-found">찾은 조각 없음 → 문서에서 찾을 수 없음</p>
       )}

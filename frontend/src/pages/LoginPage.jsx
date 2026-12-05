@@ -62,9 +62,16 @@ export default function LoginPage() {
             {submitting ? '로그인 중...' : '로그인'}
           </button>
         </form>
-        {error && <p className="error">{error}</p>}
+        <p className="visually-hidden" role="status">
+          {submitting ? '로그인 중입니다.' : ''}
+        </p>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <p className="muted small">
-          계정은 기관에서 발급합니다. 계정이 없으면 관리자에게 문의하세요.
+          계정은 기관에서 발급합니다. 계정이 없으면 소속 기관의 담당 부서에 문의하세요.
         </p>
       </div>
     </section>

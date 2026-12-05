@@ -38,9 +38,11 @@ export default function ComparePage() {
         <Link to="/documents">← 문서 목록</Link>
       </p>
 
-      {loading && <p>비교 요약 생성 중... (문서 수에 따라 몇 초 걸립니다)</p>}
+      <div role="status">
+        {loading && <p>비교 요약 생성 중... (문서 수에 따라 몇 초 걸립니다)</p>}
+      </div>
       {error && (
-        <div className="error">
+        <div className="error" role="alert">
           {error}
           <button type="button" className="ghost retry" onClick={load} disabled={loading}>
             다시 시도

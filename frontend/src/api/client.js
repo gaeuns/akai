@@ -31,7 +31,10 @@ export async function request(path, options = {}) {
     } catch {
       // JSON이 아닌 오류 응답은 기본 문구를 쓴다
     }
-    throw new Error(message);
+    // 화면이 상태별로 안내를 고를 수 있게 HTTP 상태도 함께 넘긴다 (예: 404 → 문서 없음)
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
   return response.status === 204 ? null : response.json();
 }
