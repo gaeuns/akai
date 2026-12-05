@@ -136,7 +136,7 @@ function StrategyColumn({ title, result }) {
               <Link to={`/documents/${item.documentId}`}>
                 {item.documentTitle} · {item.pageNo}쪽
               </Link>
-              <span className="score">{item.score.toFixed(2)}</span>
+              <span className="score">{item.score.toFixed(3)}</span>
             </div>
             <div className="score-bar">
               <span style={{ width: `${Math.max(0, Math.min(1, item.score)) * 100}%` }} />
