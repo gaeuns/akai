@@ -45,7 +45,7 @@ backend/src/main/java/com/tadak/akai/
 ├── service/      DocumentService, QaService, TagService(분류·태그 관리, 문서 분류), AuthService(계정 조회), ComparisonService(F-07 비교 요약), SearchComparisonService(F-10), StatisticsService(F-09)
 ├── pipeline/     DocumentPipeline, ChunkSplitter
 ├── extractor/    TextExtractor, TextExtractorFactory, PdfTextExtractor, TxtTextExtractor, PageText
-├── search/       SearchStrategy, KeywordSearchStrategy, EmbeddingSearchStrategy(F-06, 실패 시 키워드 검색), ScoredChunk(F-10 점수)
+├── search/       SearchStrategy, KeywordSearchStrategy, EmbeddingSearchStrategy(F-06, 실패 시 키워드 검색), HybridSearchStrategy(키워드로 못 찾으면 임베딩), ScoredChunk(F-10 점수)
 ├── ai/           SummaryGenerator, AnswerGenerator, EmbeddingGenerator, ComparisonGenerator, ComparisonSource, OpenAiAdapter, AiServiceException(AI 무응답 → 503)
 ├── domain/       User, Member, Admin, Document, Chunk, Summary, Category, Tag, Question, Answer, FileType, DocumentStatus
 ├── repository/   DocumentRepository, ChunkRepository, QuestionRepository, UserRepository, TagRepository, CategoryRepository
@@ -65,7 +65,7 @@ frontend/src/
 | 패턴 | 적용 위치 | 이유(무엇이 자주 바뀌는가) |
 | --- | --- | --- |
 | Factory Method | `TextExtractorFactory`가 파일 형식별 `TextExtractor`(`PdfTextExtractor`, `TxtTextExtractor`)를 만든다. 지원하지 않는 형식은 거부한다 | 지원 파일 형식이 추가된다 |
-| Strategy | `QaService`는 `SearchStrategy`만 안다. `KeywordSearchStrategy`(기본)와 `EmbeddingSearchStrategy`(F-06)를 `app.search.strategy` 설정으로 교체. 기본값은 평가 결과로 keyword | 검색 방식이 키워드에서 임베딩으로 바뀐다 |
+| Strategy | `QaService`는 `SearchStrategy`만 안다. `KeywordSearchStrategy`, `EmbeddingSearchStrategy`(F-06), `HybridSearchStrategy`(키워드로 못 찾으면 더 높은 기준의 임베딩)를 `app.search.strategy` 설정으로 교체. 기본값은 hybrid | 검색 방식이 키워드에서 임베딩으로 바뀐다 |
 | Adapter | `OpenAiAdapter`가 OpenAI API를 `SummaryGenerator`·`AnswerGenerator`·`EmbeddingGenerator`·`ComparisonGenerator`로, `PdfTextExtractor`가 PDFBox를 `TextExtractor`로 감싼다 | 외부 라이브러리·AI 제공자가 바뀔 수 있다 |
 
 ## SOLID 규칙

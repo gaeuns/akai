@@ -8,7 +8,11 @@ function formatPercent(value) {
   return value == null ? '—' : `${value.toFixed(1)}%`;
 }
 
-const STRATEGY_NAMES = { keyword: '키워드 검색', embedding: '임베딩 검색' };
+const STRATEGY_NAMES = {
+  keyword: '키워드 검색',
+  embedding: '임베딩 검색',
+  hybrid: '키워드 + 임베딩 보완',
+};
 
 export default function DashboardPage() {
   const [stats, setStats] = useState(null);
