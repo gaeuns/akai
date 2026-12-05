@@ -107,6 +107,14 @@ export default function SearchComparePage() {
   );
 }
 
+// 키워드 검색 점수는 맞은 키워드 비율이라 "3개 중 2개"로, 임베딩 점수는 유사도라 소수로 보여 준다
+function formatScore(score, keywords) {
+  if (keywords && keywords.length > 0) {
+    return `키워드 ${keywords.length}개 중 ${Math.round(score * keywords.length)}개`;
+  }
+  return `유사도 ${score.toFixed(3)}`;
+}
+
 function StrategyColumn({ title, result, onOpen }) {
   const relevantCount = result.results.filter((item) => item.relevant).length;
 
@@ -148,7 +156,7 @@ function StrategyColumn({ title, result, onOpen }) {
               <Link to={`/documents/${item.documentId}`}>
                 {item.documentTitle} · {item.pageNo}쪽
               </Link>
-              <span className="score">{item.score.toFixed(3)}</span>
+              <span className="score">{formatScore(item.score, result.keywords)}</span>
             </div>
             <div className="score-bar">
               <span style={{ width: `${Math.max(0, Math.min(1, item.score)) * 100}%` }} />
