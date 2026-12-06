@@ -142,6 +142,10 @@ def self_check():
     assert not has_keywords("수업 시간의 절반", "4분의3|75%")
     assert has_keywords("A와 B", "a;b") and not has_keywords("A만", "a;b")
     assert not has_keywords("아무 답", "")
+    win_l = "Windows키+L|윈도우키+L|Win+L"  # 보조 질문 P18: 후보 3개
+    assert has_keywords("Windows 키 + L로 잠급니다", win_l) and has_keywords("Win + L", win_l)
+    assert has_keywords("윈도우 키+L", win_l) and not has_keywords("Ctrl + L", win_l)
+    assert has_keywords("소파는 15,000원", "1만5천|15000")
     row = {"유형": ANSWERABLE, "정답 핵심어": "90일", "근거 문서": "04_x", "근거 쪽": "1"}
     g = grade(row, {"found": True, "answer": "90 일마다", "evidences": [{"documentTitle": "04_x", "pageNo": 1}]})
     assert g["correct"] and g["evidence_shown"] and g["evidence_match"] and not g["rejected"]
