@@ -28,6 +28,11 @@ class AppConfigTest {
     }
 
     @Test
+    void hybrid로_설정하면_하이브리드_검색을_쓴다() {
+        assertThat(config.searchStrategy("hybrid", keyword, embedding, hybrid)).isSameAs(hybrid);
+    }
+
+    @Test
     void 모르는_검색_방식이면_서버가_뜨지_않게_막는다() {
         assertThatThrownBy(() -> config.searchStrategy("vector", keyword, embedding, hybrid))
                 .isInstanceOf(IllegalStateException.class)
