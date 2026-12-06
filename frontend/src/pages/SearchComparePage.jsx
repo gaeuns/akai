@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { compareSearch } from '../api/admin.js';
+import EvidenceModal from '../components/EvidenceModal.jsx';
 
 // F-10 (관리자): 같은 질문을 키워드 검색과 임베딩 검색으로 찾아 점수와 함께 나란히 보여 준다.
 // 답변은 만들지 않고 검색만 한다. 질문하기에서 쓰는 방식은 서버 설정(app.search.strategy)을 따른다.
@@ -13,6 +14,8 @@ export default function SearchComparePage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // 원문 보기 팝업에 띄울 조각 (질문하기의 근거 원문 팝업을 그대로 쓴다)
+  const [opened, setOpened] = useState(null);
 
   const search = async (text) => {
     if (!text.trim()) {
@@ -87,15 +90,32 @@ export default function SearchComparePage() {
 
       {result && (
         <div className="strategy-grid">
-          <StrategyColumn title="키워드 검색" result={result.keyword} />
-          <StrategyColumn title="임베딩 검색" result={result.embedding} />
+          <StrategyColumn
+            title="키워드 검색"
+            result={result.keyword}
+            onOpen={(item) => setOpened({ ...item, question: result.question })}
+          />
+          <StrategyColumn
+            title="임베딩 검색"
+            result={result.embedding}
+            onOpen={(item) => setOpened({ ...item, question: result.question })}
+          />
         </div>
       )}
+      {opened && <EvidenceModal evidence={opened} onClose={() => setOpened(null)} />}
     </section>
   );
 }
 
-function StrategyColumn({ title, result }) {
+// 키워드 검색 점수는 맞은 키워드 비율이라 "3개 중 2개"로, 임베딩 점수는 유사도라 소수로 보여 준다
+function formatScore(score, keywords) {
+  if (keywords && keywords.length > 0) {
+    return `키워드 ${keywords.length}개 중 ${Math.round(score * keywords.length)}개`;
+  }
+  return `유사도 ${score.toFixed(3)}`;
+}
+
+function StrategyColumn({ title, result, onOpen }) {
   const relevantCount = result.results.filter((item) => item.relevant).length;
 
   return (
@@ -136,7 +156,7 @@ function StrategyColumn({ title, result }) {
               <Link to={`/documents/${item.documentId}`}>
                 {item.documentTitle} · {item.pageNo}쪽
               </Link>
-              <span className="score">{item.score.toFixed(2)}</span>
+              <span className="score">{formatScore(item.score, result.keywords)}</span>
             </div>
             <div className="score-bar">
               <span style={{ width: `${Math.max(0, Math.min(1, item.score)) * 100}%` }} />
@@ -146,7 +166,12 @@ function StrategyColumn({ title, result }) {
                 ? `${item.content.slice(0, PREVIEW_LENGTH)}…`
                 : item.content}
             </p>
-            <span className="muted small">{item.relevant ? '근거로 사용' : '기준 미달'}</span>
+            <div className="scored-foot">
+              <span className="muted small">{item.relevant ? '근거로 사용' : '기준 미달'}</span>
+              <button type="button" className="ghost small-button" onClick={() => onOpen(item)}>
+                원문 보기
+              </button>
+            </div>
           </li>
         ))}
       </ol>
